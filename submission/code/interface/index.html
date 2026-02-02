@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ONEA Energy Optimization System - Système intelligent d'optimisation énergétique pour les pompes à eau">
+    <title>ONEA - Système d'Optimisation Énergétique</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js for beautiful visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h1>ONEA</h1>
+                        <p>Optimisation Énergétique</p>
+                    </div>
+                </div>
+                
+                <div class="header-status">
+                    <div class="status-indicator" id="apiStatus">
+                        <div class="status-dot"></div>
+                        <span>Connexion...</span>
+                    </div>
+                    <div class="current-time" id="currentTime"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard">
+        <div class="container">
+            
+            <!-- Top Stats Cards -->
+            <section class="stats-grid">
+                <div class="stat-card primary">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Tarif Actuel</h3>
+                        <div class="stat-value" id="currentTariff">
+                            <span class="value">--</span>
+                            <span class="unit">FCFA/kWh</span>
+                        </div>
+                        <div class="stat-label" id="tariffPeriod">Chargement...</div>
+                    </div>
+                </div>
+
+                <div class="stat-card success">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2V22M17 5H9.5C8.57174 5 7.6815 5.36875 7.02513 6.02513C6.36875 6.6815 6 7.57174 6 8.5C6 9.42826 6.36875 10.3185 7.02513 10.9749C7.6815 11.6313 8.57174 12 9.5 12H14.5C15.4283 12 16.3185 12.3687 16.9749 13.0251C17.6313 13.6815 18 14.5717 18 15.5C18 16.4283 17.6313 17.3185 16.9749 17.9749C16.3185 18.6313 15.4283 19 14.5 19H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Économies Estimées</h3>
+                        <div class="stat-value" id="estimatedSavings">
+                            <span class="value">--</span>
+                            <span class="unit">FCFA</span>
+                        </div>
+                        <div class="stat-label">Aujourd'hui</div>
+                    </div>
+                </div>
+
+                <div class="stat-card info">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Pompes Actives</h3>
+                        <div class="stat-value" id="activePumps">
+                            <span class="value">--</span>
+                            <span class="unit">/ 3</span>
+                        </div>
+                        <div class="stat-label">En fonctionnement</div>
+                    </div>
+                </div>
+
+                <div class="stat-card warning">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22C12 22 19 14.25 19 9C19 5.13 15.87 2 12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M12 11C13.1046 11 14 10.1046 14 9C14 7.89543 13.1046 7 12 7C10.8954 7 10 7.89543 10 9C10 10.1046 10.8954 11 12 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Production d'Eau</h3>
+                        <div class="stat-value" id="waterProduction">
+                            <span class="value">--</span>
+                            <span class="unit">m³</span>
+                        </div>
+                        <div class="stat-label">Aujourd'hui</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Content Grid -->
+            <div class="content-grid">
+                
+                <!-- Left Panel: Real-time Data -->
+                <aside class="panel left-panel">
+                    <div class="panel-header">
+                        <h2>Données en Temps Réel</h2>
+                        <button class="refresh-btn" id="refreshBtn" aria-label="Actualiser les données">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M1 4V10H7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M23 20V14H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M20.49 9C19.9828 7.56678 19.1209 6.28536 17.9845 5.27542C16.8482 4.26548 15.4745 3.55976 13.9917 3.22426C12.5089 2.88875 10.9652 2.93434 9.50481 3.35677C8.04437 3.77921 6.71475 4.56471 5.64 5.64L1 10M23 14L18.36 18.36C17.2853 19.4353 15.9556 20.2208 14.4952 20.6432C13.0348 21.0657 11.4911 21.1112 10.0083 20.7757C8.52547 20.4402 7.1518 19.7345 6.01547 18.7246C4.87913 17.7146 4.01717 16.4332 3.51 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Tariff Info -->
+                    <div class="info-section">
+                        <h3>Tarification SONABEL</h3>
+                        <div class="tariff-timeline">
+                            <div class="tariff-period offpeak">
+                                <div class="period-label">Heures Creuses</div>
+                                <div class="period-time">23h - 7h</div>
+                                <div class="period-price">95 FCFA/kWh</div>
+                            </div>
+                            <div class="tariff-period standard">
+                                <div class="period-label">Heures Normales</div>
+                                <div class="period-time">8h - 17h</div>
+                                <div class="period-price">120 FCFA/kWh</div>
+                            </div>
+                            <div class="tariff-period peak">
+                                <div class="period-label">Heures Pleines</div>
+                                <div class="period-time">18h - 22h</div>
+                                <div class="period-price">145 FCFA/kWh</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pump Status -->
+                    <div class="info-section">
+                        <h3>État des Pompes</h3>
+                        <div class="pump-status-list" id="pumpStatusList">
+                            <div class="pump-item">
+                                <div class="pump-header">
+                                    <span class="pump-name">Pompe 1</span>
+                                    <span class="pump-badge inactive">Arrêtée</span>
+                                </div>
+                                <div class="pump-details">
+                                    <span>75 kW</span>
+                                    <span>85% efficacité</span>
+                                </div>
+                            </div>
+                            <div class="pump-item">
+                                <div class="pump-header">
+                                    <span class="pump-name">Pompe 2</span>
+                                    <span class="pump-badge inactive">Arrêtée</span>
+                                </div>
+                                <div class="pump-details">
+                                    <span>55 kW</span>
+                                    <span>88% efficacité</span>
+                                </div>
+                            </div>
+                            <div class="pump-item">
+                                <div class="pump-header">
+                                    <span class="pump-name">Pompe 3</span>
+                                    <span class="pump-badge inactive">Arrêtée</span>
+                                </div>
+                                <div class="pump-details">
+                                    <span>90 kW</span>
+                                    <span>82% efficacité</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Center Panel: Charts & Optimization -->
+                <section class="panel center-panel">
+                    <div class="panel-header">
+                        <h2>Planning d'Optimisation (24h)</h2>
+                        <div class="view-toggle">
+                            <button class="toggle-btn active" data-view="schedule">Planning</button>
+                            <button class="toggle-btn" data-view="tariff">Tarifs</button>
+                        </div>
+                    </div>
+
+                    <!-- Schedule Chart -->
+                    <div class="chart-container" id="scheduleView">
+                        <canvas id="scheduleChart"></canvas>
+                    </div>
+
+                    <!-- Tariff Chart -->
+                    <div class="chart-container hidden" id="tariffView">
+                        <canvas id="tariffChart"></canvas>
+                    </div>
+
+                    <!-- Optimization Summary -->
+                    <div class="optimization-summary" id="optimizationSummary">
+                        <div class="summary-item">
+                            <span class="summary-label">Coût Total</span>
+                            <span class="summary-value" id="totalCost">-- FCFA</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Coût de Base</span>
+                            <span class="summary-value" id="baselineCost">-- FCFA</span>
+                        </div>
+                        <div class="summary-item success">
+                            <span class="summary-label">Économies</span>
+                            <span class="summary-value" id="savingsAmount">-- FCFA</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">% d'Économie</span>
+                            <span class="summary-value" id="savingsPercent">--%</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Panel: Recommendations & Insights -->
+                <aside class="panel right-panel">
+                    <div class="panel-header">
+                        <h2>Recommandations</h2>
+                    </div>
+
+                    <!-- Recommendations List -->
+                    <div class="recommendations-list" id="recommendationsList">
+                        <div class="recommendation-item info">
+                            <div class="rec-icon">ℹ️</div>
+                            <div class="rec-content">
+                                <h4>Chargement...</h4>
+                                <p>Récupération des recommandations en cours...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pump Utilization -->
+                    <div class="info-section">
+                        <h3>Utilisation des Pompes</h3>
+                        <div class="utilization-chart">
+                            <canvas id="utilizationChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="info-section">
+                        <h3>Actions Rapides</h3>
+                        <div class="action-buttons">
+                            <button class="action-btn primary" id="runOptimizationBtn">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Lancer Optimisation
+                            </button>
+                            <button class="action-btn secondary" id="exportDataBtn">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Exporter Données
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 ONEA - Office National de l'Eau et de l'Assainissement du Burkina Faso</p>
+            <p>Système d'Optimisation Énergétique v2.0 | Hackathon 2026</p>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <p>Chargement des données...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

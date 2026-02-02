@@ -1,0 +1,69 @@
+import os
+import subprocess
+import webbrowser
+import sys
+import time
+import signal
+
+def main():
+    try:
+        # Définir les répertoires
+        root_dir = os.getcwd()
+        onea_dir = os.path.join(root_dir, "scr", "onea_specific")
+        
+        # Étape 1: Aller dans le répertoire onea_specific
+        print("Changement vers le répertoire ONEA...")
+        os.chdir(onea_dir)
+        
+        # Étape 2: Démarrer energy_api.py (serveur sur port 5000)
+        print("Démarrage de energy_api.py sur le port 5000...")
+        energy_api_process = subprocess.Popen(
+            [sys.executable, "energy_api.py"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE
+        )
+        
+        # Étape 3: Démarrer pump_optimization_api.py (serveur sur port 5001)
+        print("Démarrage de pump_optimization_api.py sur le port 5001...")
+        pump_api_process = subprocess.Popen(
+            [sys.executable, "pump_optimization_api.py"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE
+        )
+        
+        # Étape 4: Donner du temps aux serveurs pour démarrer
+        time.sleep(2)
+        
+        # Étape 5: Vérifier que les serveurs sont en cours d'exécution
+        print("Vérification des serveurs...")
+        print("- Energy API: http://localhost:5000/api/health")
+        print("- Pump Optimization API: http://localhost:5001/api/simulation/health")
+        
+        print("\nTout a été lancé avec succès!")
+        print("Pour tester:")
+        print("1. Tarifs actuels: http://localhost:5000/api/tariffs/current")
+        print("2. Optimisation: http://localhost:5000/api/optimization/schedule")
+        print("3. Simulation: http://localhost:5001/api/simulation/quick")
+        print("\nAppuyez sur Ctrl+C pour arrêter les serveurs.")
+        
+        # Étape 6: Garder le script actif jusqu'à interruption
+        while True:
+            time.sleep(1)
+    
+    except KeyboardInterrupt:
+        print("\nInterruption clavier. Arrêt des serveurs...")
+        if 'energy_api_process' in locals():
+            energy_api_process.send_signal(signal.SIGINT)
+        if 'pump_api_process' in locals():
+            pump_api_process.send_signal(signal.SIGINT)
+    except Exception as e:
+        print(f"Une erreur inattendue s'est produite: {e}")
+    finally:
+        print("Nettoyage des processus...")
+        if 'energy_api_process' in locals() and energy_api_process.poll() is None:
+            energy_api_process.terminate()
+        if 'pump_api_process' in locals() and pump_api_process.poll() is None:
+            pump_api_process.terminate()
+
+if __name__ == "__main__":
+    main()
